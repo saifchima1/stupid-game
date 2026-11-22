@@ -13,7 +13,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if Input.is_action_pressed("left") || Input.is_action_pressed("right"):
+	if player.velocity != Vector2.ZERO:
 		var target = player.velocity * look_ahead
 		if player.isdashing:
 			target /= player.DASH_SPEED
