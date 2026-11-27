@@ -1,111 +1,194 @@
 extends CharacterBody2D
 
-const MAXSPEED = 175.0
+class_name player
+
+#the player stats
+@export var MAXSPEED = 175.0
+@export var JUMP_VELOCITY = -400
+@export var BASE_ACCELERATION = 25.0
 var maxspeed = 175.0
 const SPEED_DEPT = 35
 const AIR_DEPT = 2.5
-const JUMP_VELOCITY = -400
-const BASE_ACCELERATION = 25.0
 var acceleration = BASE_ACCELERATION
 var BASE_GRAVITY: Vector2
+
+class player_state:
+	var is_wallrunning: bool
+	var is_wallgriping: bool
+	var is_wallkicking: bool
+	var is_dashing: bool
+	var is_sliding: bool
+	var is_vaulting: bool
+var state:player_state = player_state.new()
+
+func rotate_player(dir:float):
+	if dir >= 0:
+		$"rootsprite".scale.x = 1
+		raycast.rotation_degrees = 0
+		raycast.position.x = 25
+	else:
+		$"rootsprite".scale.x = -1
+		raycast.rotation_degrees = 180
+		raycast.position.x = -25
+
 var gravity:Vector2
 
-var standmesh: float
-var standcoll: float
-var standsp: float
+class player_stance:
+	var standmesh: float
+	var standcoll: float
+	var standsp: float
 
-var crouchmesh: float
-var crouchcoll: float
-var crouchsp: float
-var slidedash_time:float = 0
-var issliding = false
+	const CROUCH_SCALE = 1.35
+	var crouchmesh: float
+	var crouchcoll: float
+	var crouchsp: float
+var stance:player_stance = player_stance.new()
 
-const CROUCH_SCALE = 1.35
+class player_slide:
+	@export var SLIDEDASH_DURATION:float = 0.25
+	var slidedash_dir:Vector2
+	var slidedash_time:float = 0
+var slide := player_slide.new()	
+
+func slidedash_init(x_velocity:float, condition:bool,slide_ref:player_slide) ->void:
+	if condition:
+		slide_ref.slidedash_dir = Vector2(x_velocity+x_velocity * (40.0/100.0),JUMP_VELOCITY/1.75)
+		slide_ref.slidedash_time = slide_ref.SLIDEDASH_DURATION
+		state.is_sliding = true
+		state.is_dashing = false
+		Input.action_release("down")
+
+func slidedash(delta:float,slide_ref:player_slide)-> void:
+	if slide_ref.slidedash_time > 0.0:
+		velocity = slide_ref.slidedash_dir
+		slide_ref.slidedash_time -= delta
 
 var sprint = false
 
-var dash_time = 0.0
-var dash_dir = Vector2.ZERO
-const DASH_DURATION = 0.2
-const DASH_SPEED = 450
-var dashing_left = 1
-var isdashing = false
+class player_dash:
+	@export var DASH_DURATION = 0.2
+	@export var DASH_SPEED = 450
+	var dash_time = 0.0
+	var dash_dir = Vector2.ZERO
+	var dashing_left = 1
+var dash := player_dash.new()	
 
-const WALLRUN_DOWNRES: float = 2
-var canwallrun = false
-var iswallrunning = false
-var wallrunning_left = 1
+func dashing(delta: float,direction: float, uprection: float,dash_ref:player_dash)->void:
+		if Input.is_action_just_pressed("dash") && dash_ref.dash_time <= 0.0 && (direction || uprection) && dash_ref.dashing_left > 0:
+			$"fart".emitting = true
+			$"audio/fartsfx".play()
+			dash_ref.dash_time -= 1
+			dash_ref.dash_time = dash_ref.DASH_DURATION
+			state.is_dashing = true
+			
+		if dash_ref.dash_time > 0.0 && state.is_dashing:
+			dash_ref.dash_dir = Vector2(direction,uprection).normalized()
+			velocity = dash_ref.dash_dir * dash_ref.DASH_SPEED
+			dash_ref.dash_time -= delta
+			move_and_slide()
+			return
+		else:
+			$"fart".emitting = false
+			state.is_dashing = false
+			dash_ref.dash_time = 0
 
-var wallkick_time = 0.0
-var wallkick_dir = Vector2.ZERO
-const WALLKICK_DURATION = 0.25
-const WALLKICK_SPEED = 450
+class player_wallrun:
+	const WALLRUN_DOWNRES: float = 2
+	var canwallrun = false
+	var wallrunning_left = 1
+var wallrun := player_wallrun.new()
 
-var iswallgrip = false
+class player_wallkick:
+	var wallkick_time = 0.0
+	var wallkick_dir = Vector2.ZERO
+	const WALLKICK_DURATION = 0.25
+	const WALLKICK_SPEED = 450
+var wallkick := player_wallkick.new()
 
-const VAULTING_DURATION= 0.35
-var vaulttime = 0.0
-var vaultdir = Vector2.ZERO
-var canvault = false
-var vaultcd = false
+func wallkicking(delta:float,direction:float,condition:bool,wallkick_ref:player_wallkick)->void:
+	if condition:
+		rotate_player(direction)
+		animation_player.play("wall_kick")
+		wallkick_ref.wallkick_dir = Vector2(wallkick_ref.WALLKICK_SPEED/1.5*direction,JUMP_VELOCITY/1.45)
+		wallkick_ref.wallkick_time = wallkick_ref.WALLKICK_DURATION
+		state.is_dashing = false
+		
+	if wallkick_ref.wallkick_time > 0.0 :
+		velocity = wallkick_ref.wallkick_dir
+		wallkick_ref.wallkick_time -= delta
+		move_and_slide()
+		return
+
+
+class player_vault:
+	const VAULTING_DURATION= 0.35
+	var vaulttime = 0.0
+	var vaultdir = Vector2.ZERO
+	var canvault = false
+	var vaultcd = false
+var vault := player_vault.new()
+
 @onready var raycast:ShapeCast2D = $"ShapeCast2D"
 
-const SLOWMO_DURATION: float = 1.45
-const SLOWMO_COOLDOWN:float = 3
-const SLOWMO_SCALE:float = 0.3
-var slowmo_dur = 0.0
-var slowmo_cd = 0.0
-var isslowmo = false
+class player_slowmo:
+	const SLOWMO_DURATION: float = 1.45
+	const SLOWMO_COOLDOWN:float = 3
+	const SLOWMO_SCALE:float = 0.3
+	var slowmo_dur = 0.0
+	var slowmo_cd = 0.0
+	var isslowmo = false
+var slowmo := player_slowmo.new()
 
+@onready var health: Health = $health
 @onready var animation_player: AnimationPlayer = $rootsprite/AnimationPlayer
-@onready var player: CharacterBody2D = $"."
-@onready var burp: AudioStreamPlayer2D = $burp
+@onready var burp: AudioStreamPlayer2D = $audio/burp
 
-var Delta = 0.0
 
 var initialize = true
 
 var obstacle: StaticBody2D 
 
+
 func _physics_process(delta: float) -> void:
+	basic_movement(delta)
+
+func basic_movement(delta:float) -> void:
 	if initialize:
 		gravity = get_gravity()
-		Delta = delta
 		initialize = false
-		standcoll = $"CollisionShape2D".scale.y
-		crouchcoll = $"CollisionShape2D".scale.y/ CROUCH_SCALE
-		standsp = $"rootsprite/Skeleton2D/headbone/head".scale.y
-		crouchsp = $"rootsprite/Skeleton2D/headbone/head".scale.y/ CROUCH_SCALE
+		stance.standcoll = $"CollisionShape2D".scale.y
+		stance.crouchcoll = $"CollisionShape2D".scale.y/ stance.CROUCH_SCALE
+		stance.standsp = $"rootsprite/Skeleton2D/headbone/head".scale.y
+		stance.crouchsp = $"rootsprite/Skeleton2D/headbone/head".scale.y/ stance.CROUCH_SCALE
 	
 	if raycast.is_colliding() && raycast.get_collider(0).is_in_group("vault"):
-		canvault = true
+		vault.canvault = true
 	else:
-		canvault = false
+		vault.canvault = false
 	
 	# Add the gravity.
 	
-		
 #vaulting handle
-	if not vaultcd && canvault && Input.is_action_just_pressed("jump"):
+	if not vault.vaultcd && vault.canvault && Input.is_action_just_pressed("jump"):
 		obstacle = raycast.get_collider(0).get_parent()
 		obstacle.set_collision_layer_value(1,false)
 		animation_player.play("vault")
-		vaultcd = true
-		vaulttime = VAULTING_DURATION
+		vault.vaultcd = true
+		vault.vaulttime = vault.VAULTING_DURATION
 		var front = cos(raycast.rotation)*(abs(velocity.x)+100)
-		vaultdir = Vector2(front, JUMP_VELOCITY/2.75)
-	if vaulttime > 0.0:
-		vaulttime -= delta
-		velocity = vaultdir
-		isdashing = false
+		vault.vaultdir = Vector2(front, JUMP_VELOCITY/2.75)
+	if vault.vaulttime > 0.0:
+		vault.vaulttime -= delta
+		velocity = vault.vaultdir
+		state.is_dashing = false
 		move_and_slide()
 		return
-	elif vaulttime <= 0.0 && vaultcd:
+	elif vault.vaulttime <= 0.0 && vault.vaultcd:
 		animation_player.play("RESET")
-		vaultcd = false
+		vault.vaultcd = false
 		obstacle.set_collision_layer_value(1,true)
 		if Input.is_action_pressed("jump"):
-			slidedash_init(velocity.x,true)
+			slidedash_init(velocity.x,true,slide)
 			move_and_slide()
 			return
 		
@@ -122,43 +205,43 @@ func _physics_process(delta: float) -> void:
 	
 	# handle crouch
 	if Input.is_action_just_pressed("down"):
-		$CollisionShape2D.scale.y = crouchcoll
-		$"rootsprite/Skeleton2D/headbone/head".scale.y = crouchsp
+		$CollisionShape2D.scale.y = stance.crouchcoll
+		$"rootsprite/Skeleton2D/headbone/head".scale.y = stance.crouchsp
 	if Input.is_action_just_released("down"):
-		$CollisionShape2D.scale.y = standcoll
-		$"rootsprite/Skeleton2D/headbone/head".scale.y = standsp
+		$CollisionShape2D.scale.y = stance.standcoll
+		$"rootsprite/Skeleton2D/headbone/head".scale.y = stance.standsp
 	#sliding handling
 	if Input.is_action_pressed("down") && velocity.x != 0:
 		if  is_on_floor():
-			issliding = true
+			state.is_sliding = true
 			animation_player.play("slide")
 			velocity.x = move_toward(velocity.x,0.0,delta*125)
 
-		slidedash_init(velocity.x, (Input.is_action_just_pressed("jump") && direction * velocity.x > 0 &&  is_on_floor()))
+		slidedash_init(velocity.x, (Input.is_action_just_pressed("jump") && direction * velocity.x > 0 &&  is_on_floor()),slide)
 	else:
-		issliding = false
-	slidedash(delta)
+		state.is_sliding = false
+	slidedash(delta,slide)
 	
 	# dash handle
-	dash(delta,direction,uprection)
+	dashing(delta,direction,uprection,dash)
 	
 	#wallrun handling
-	if canwallrun && wallrunning_left > 0 && direction != 0 && not is_on_floor() && Input.is_action_pressed("jump"):
+	if wallrun.canwallrun && wallrun.wallrunning_left > 0 && direction != 0 && not is_on_floor() && Input.is_action_pressed("jump"):
 		animation_player.play("wall_run")
-		gravity = get_gravity()/WALLRUN_DOWNRES
-		iswallrunning = true
-	elif iswallrunning:
-		iswallrunning = false
+		gravity = get_gravity()/wallrun.WALLRUN_DOWNRES
+		state.is_wallrunning = true
+	elif state.is_wallrunning:
+		state.is_wallrunning = false
 		gravity = get_gravity()
-		wallrunning_left -= 1
+		wallrun.wallrunning_left -= 1
 		if Input.is_action_pressed("up"):
-			wallkick(delta,direction,true)
+			wallkicking(delta,direction,true,wallkick)
 	else:
 		gravity = get_gravity()
 		
 	#wallgrip
-	if is_on_wall() && not canwallrun && not is_on_floor() && not canvault:
-		iswallgrip = true
+	if is_on_wall() && not wallrun.canwallrun && not is_on_floor() && not vault.canvault:
+		state.is_wallgriping = true
 		rotate_player(-direction)
 		animation_player.play("wall_grip")
 		if velocity.y >= 0:
@@ -166,18 +249,18 @@ func _physics_process(delta: float) -> void:
 		else:
 			gravity = get_gravity()
 	else:
-		iswallgrip = false
+		state.is_wallgriping = false
 	
 	if not is_on_floor():
 		velocity += gravity * delta
 	else:
-		wallrunning_left = 1
-		dashing_left = 1
+		wallrun.wallrunning_left = 1
+		dash.dashing_left = 1
 		
 	
 	#wallkick handling
-	wallkick(delta,-direction, is_on_wall() && not is_on_floor() && Input.is_action_just_pressed("jump") && direction && wallkick_time <= 0.0 && not canvault)
-	if wallkick_time > 0:
+	wallkicking(delta,-direction, is_on_wall() && not is_on_floor() && Input.is_action_just_pressed("jump") && direction && wallkick.wallkick_time <= 0.0 && not vault.canvault,wallkick)
+	if wallkick.wallkick_time > 0:
 		return
 	
 	#sprint handling
@@ -191,7 +274,7 @@ func _physics_process(delta: float) -> void:
 			acceleration = BASE_ACCELERATION
 	
 	#walking
-	if direction and not issliding:
+	if direction and not state.is_sliding:
 		var move = direction * acceleration
 		rotate_player(direction)
 		if not is_on_floor():
@@ -200,107 +283,45 @@ func _physics_process(delta: float) -> void:
 			if abs(velocity.x + move) < abs(velocity.x):
 				velocity.x = move_toward(velocity.x,0,SPEED_DEPT)
 			velocity.x += move
-	elif not issliding:
+	elif not state.is_sliding:
 		if is_on_floor():
 			velocity.x = move_toward(velocity.x,0,SPEED_DEPT)
 		else:
 			velocity.x = move_toward(velocity.x,0,AIR_DEPT)
-	if not iswallrunning && not iswallgrip && not issliding:
+	if not state.is_wallrunning && not state.is_wallgriping && not state.is_sliding:
 		animation_player.play("RESET")
 	move_and_slide()
 	
 	#handle slow motion
 	if Input.is_action_just_pressed("slow mo"):
-		if not isslowmo && slowmo_cd <= 0 && slowmo_dur <= 0:
+		if not slowmo.isslowmo && slowmo.slowmo_cd <= 0 && slowmo.slowmo_dur <= 0:
 			burp.play(0.45)
-			isslowmo = true
-			slowmo_dur = SLOWMO_DURATION
-		elif  isslowmo && slowmo_dur > 0:
+			slowmo.isslowmo = true
+			slowmo.slowmo_dur = slowmo.SLOWMO_DURATION
+		elif  slowmo.isslowmo && slowmo.slowmo_dur > 0:
 			Engine.time_scale = 1
-			isslowmo = false
-			slowmo_dur = 0
-			slowmo_cd = SLOWMO_COOLDOWN
+			slowmo.isslowmo = false
+			slowmo.slowmo_dur = 0
+			slowmo.slowmo_cd = slowmo.SLOWMO_COOLDOWN
 		else:
-			print("slowmo cd:" ,slowmo_cd)
-	if isslowmo && slowmo_dur > 0 && slowmo_cd <= 0:
-		slowmo_dur -= delta
-		print("slowmo time:" ,slowmo_dur)
-		Engine.time_scale = SLOWMO_SCALE
-	elif slowmo_dur <= 0 && isslowmo:
+			print("slowmo cd:" ,slowmo.slowmo_cd)
+	if slowmo.isslowmo && slowmo.slowmo_dur > 0 && slowmo.slowmo_cd <= 0:
+		slowmo.slowmo_dur -= delta
+		print("slowmo time:" ,slowmo.slowmo_dur)
+		Engine.time_scale = slowmo.SLOWMO_SCALE
+	elif slowmo.slowmo_dur <= 0 && slowmo.isslowmo:
 		burp.stop()
-		slowmo_cd = SLOWMO_COOLDOWN
-		isslowmo = false
+		slowmo.slowmo_cd = slowmo.SLOWMO_COOLDOWN
+		slowmo.isslowmo = false
 		Engine.time_scale = 1
-	if not isslowmo && slowmo_cd > 0:
-		slowmo_cd -= delta
-
-func rotate_player(dir:float):
-	if dir >= 0:
-		player.get_node("rootsprite").scale.x = 1
-		raycast.rotation_degrees = 0
-		raycast.position.x = 25
-	else:
-		player.get_node("rootsprite").scale.x = -1
-		raycast.rotation_degrees = 180
-		raycast.position.x = -25
-
-func dash(delta: float,direction: float, uprection: float)->void:
-	if Input.is_action_just_pressed("dash") && dash_time <= 0.0 && (direction || uprection) && dashing_left > 0:
-		$"fart".emitting = true
-		$"fartsfx".play()
-		dashing_left -= 1
-		dash_time = DASH_DURATION
-		isdashing = true
-		
-	if dash_time > 0.0 && isdashing:
-		dash_dir = Vector2(direction,uprection).normalized()
-		velocity = dash_dir * DASH_SPEED
-		dash_time -= delta
-		move_and_slide()
-		return
-	else:
-		$"fart".emitting = false
-		isdashing = false
-		dash_time = 0
-
-
-func wallkick(delta:float,direction:float,condition:bool)->void:
-	if condition:
-		rotate_player(direction)
-		animation_player.play("wall_kick")
-		wallkick_dir = Vector2(DASH_SPEED/1.5*direction,JUMP_VELOCITY/1.45)
-		wallkick_time = WALLKICK_DURATION
-		isdashing = false
-	
-	if wallkick_time > 0.0 :
-		velocity = wallkick_dir
-		wallkick_time -= delta
-		move_and_slide()
-		return
-		
-
-func slidedash_init(x_velocity:float, condition:bool) ->void:
-	if condition:
-		print("yes")
-		dash_dir = Vector2(x_velocity+x_velocity * (40.0/100.0),JUMP_VELOCITY/1.75)
-		slidedash_time = WALLKICK_DURATION
-		isdashing = false
-		Input.action_release("down")
-
-func slidedash(delta:float)-> void:
-	if slidedash_time > 0.0:
-		print("yes2")
-		velocity = dash_dir
-		slidedash_time -= delta
-
-
-var closetowall = false
+	if not slowmo.isslowmo && slowmo.slowmo_cd > 0:
+		slowmo.slowmo_cd -= delta
 
 func touched_wall(area: Area2D) -> void:
 	if area.is_in_group("wallrun"):
-		canwallrun = true
+		wallrun.canwallrun = true
 
 
 func exited_wall(area: Area2D) -> void:
 	if area.is_in_group("wallrun"):
-		canwallrun = false
+		wallrun.canwallrun = false

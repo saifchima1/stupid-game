@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://ewdentlanus4"]
 
 [ext_resource type="Script" uid="uid://dip5n4jrvo34p" path="res://scripts/player_main.gd" id="1_3vyb7"]
+[ext_resource type="PackedScene" uid="uid://813s71loa4yv" path="res://scenes/health.tscn" id="2_fjrip"]
 [ext_resource type="Texture2D" uid="uid://c5ctmvpxi1kwf" path="res://images/body.png" id="2_g2els"]
 [ext_resource type="Texture2D" uid="uid://c1d6jcfy2yye5" path="res://images/arm.png" id="3_dqkch"]
 [ext_resource type="Texture2D" uid="uid://bswexvosnixv5" path="res://images/hand.png" id="4_qlg0r"]
@@ -884,6 +885,18 @@ point_count = 2
 [node name="player" type="CharacterBody2D" unique_id=1756137902]
 script = ExtResource("1_3vyb7")
 
+[node name="audio" type="Node2D" parent="." unique_id=1180401237]
+
+[node name="burp" type="AudioStreamPlayer2D" parent="audio" unique_id=1276391939]
+stream = ExtResource("5_qlg0r")
+
+[node name="fartsfx" type="AudioStreamPlayer2D" parent="audio" unique_id=960852349]
+stream = ExtResource("6_tuyoq")
+
+[node name="health" parent="." unique_id=1386698732 instance=ExtResource("2_fjrip")]
+capasity = 200.0
+health = 200.0
+
 [node name="rootsprite" type="Sprite2D" parent="." unique_id=1154023617]
 
 [node name="Skeleton2D" type="Skeleton2D" parent="rootsprite" unique_id=1020659713]
@@ -968,12 +981,6 @@ position = Vector2(2, 0.99999994)
 scale = Vector2(1.4799995, 1.2800002)
 shape = SubResource("CapsuleShape2D_30y18")
 debug_color = Color(0.7592521, 0.7581912, 0.7552986, 1)
-
-[node name="burp" type="AudioStreamPlayer2D" parent="." unique_id=1276391939]
-stream = ExtResource("5_qlg0r")
-
-[node name="fartsfx" type="AudioStreamPlayer2D" parent="." unique_id=960852349]
-stream = ExtResource("6_tuyoq")
 
 [node name="fart" type="CPUParticles2D" parent="." unique_id=1870572779]
 z_index = 10
