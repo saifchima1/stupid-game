@@ -1,7 +1,7 @@
 extends Camera2D
 
 
-@onready var player: CharacterBody2D = $".."
+@onready var theplayer: Player = $".."
 @onready var look_ahead: float = 0.3
 @onready var follow_wieght: float = 8.0
 
@@ -13,10 +13,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if player.velocity != Vector2.ZERO:
-		var target = player.velocity * look_ahead
-		if player.state.is_dashing:
-			target /= player.dash.DASH_SPEED
+	if not theplayer:
+		pass
+	if theplayer.velocity != Vector2.ZERO:
+		var target := theplayer.velocity * look_ahead
+		if theplayer.state.is_dashing:
+			target /= theplayer.dash.DASH_SPEED
 		offset = offset.lerp(target, delta*follow_wieght)
 	else:
 		offset = offset.lerp(Vector2.ZERO, delta*follow_wieght)

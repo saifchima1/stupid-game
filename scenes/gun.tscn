@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://c6argilq8ntme"]
+
+[ext_resource type="Script" uid="uid://dyjhrs5r73017" path="res://scripts/gun.gd" id="1_vk1bi"]
+[ext_resource type="Texture2D" uid="uid://cdjxoat8d8ygi" path="res://images/weapons/pistol.png" id="2_dk5gl"]
+
+[node name="gun" type="Node2D" unique_id=1186063444]
+script = ExtResource("1_vk1bi")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=884232855]
+z_index = 6
+position = Vector2(3, 2)
+scale = Vector2(0.005, 0.005)
+texture = ExtResource("2_dk5gl")
+
+[node name="barrel" type="Node2D" parent="." unique_id=1222699344]
+position = Vector2(16, -5)

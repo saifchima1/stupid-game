@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://bswexvosnixv5" path="res://images/hand.png" id="4_qlg0r"]
 [ext_resource type="AudioStream" uid="uid://bts8npaihsfvg" path="res://audio/burp-meme-ultra.mp3" id="5_qlg0r"]
 [ext_resource type="AudioStream" uid="uid://cricti48fu2l0" path="res://audio/fart-with-reverb.mp3" id="6_tuyoq"]
+[ext_resource type="PackedScene" uid="uid://c6argilq8ntme" path="res://scenes/gun.tscn" id="8_smehm"]
+[ext_resource type="PackedScene" uid="uid://bekj05cw7v3yr" path="res://inventory.tscn" id="8_ur7pv"]
 
 [sub_resource type="Animation" id="Animation_qlg0r"]
 resource_name = "RESET"
@@ -191,6 +193,310 @@ tracks/14/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [Vector2(1, 1)]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Skeleton2D/headbone/armrbone:rest")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.9996206, -0.027540352, 0.027540352, 0.9996206, 12.683762, -14.426441)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Skeleton2D/headbone:rest")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(-0.04644753, -0.99892074, 0.99892074, -0.04644753, 0, 0)]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Skeleton2D/headbone/armrbone/handrbone:rest")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.998251, 0.059119448, -0.059119448, 0.998251, 2.0672138, -22.928726)]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Skeleton2D/headbone/armlbone:rest")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.99969417, 0.02472918, -0.02472918, 0.99969417, 12.521494, 10.593025)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Skeleton2D/headbone/armlbone/handlbone:rest")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.9986393, -0.05215241, 0.05215241, 0.9986393, -2.0537708, 20.306824)]
+}
+
+[sub_resource type="Animation" id="Animation_y4r1p"]
+resource_name = "aim"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Skeleton2D/headbone/armrbone:rest")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.9996206, -0.027540352, 0.027540352, 0.9996206, 12.683762, -14.426441)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Skeleton2D/headbone:rest")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(-0.04644753, -0.99892074, 0.99892074, -0.04644753, 0, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Skeleton2D/headbone/armrbone/handrbone:rest")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.998251, 0.059119448, -0.059119448, 0.998251, 2.0672138, -22.928726)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Skeleton2D/headbone/armlbone:rest")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.99969417, 0.02472918, -0.02472918, 0.99969417, 12.521494, 10.593025)]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Skeleton2D/headbone/armlbone/handlbone:rest")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Transform2D(0.9986393, -0.05215241, 0.05215241, 0.9986393, -2.0537708, 20.306824)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Skeleton2D/headbone/armrbone:position")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(12.683762, -14.426441)]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Skeleton2D/headbone:position")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Skeleton2D/headbone/armrbone/handrbone:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(2.0672138, -22.928726)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Skeleton2D/headbone/armlbone:position")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(12.521494, 10.593025)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Skeleton2D/headbone/armlbone/handlbone:position")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-2.0537708, 20.306824)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Skeleton2D/headbone/armrbone:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-3.0827978]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Skeleton2D/headbone:rotation")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [4.712285]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Skeleton2D/headbone/armrbone/handrbone:rotation")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.6593851]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Skeleton2D/headbone/armlbone:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Skeleton2D/headbone/armlbone/handlbone:rotation")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.3317537]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Skeleton2D/headbone/armrbone:scale")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-1, 1)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Skeleton2D/headbone:scale")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Skeleton2D/headbone/armrbone/handrbone:scale")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-1, 1)]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Skeleton2D/headbone/armlbone:scale")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Skeleton2D/headbone/armlbone/handlbone:scale")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, -1)]
 }
 
 [sub_resource type="Animation" id="Animation_dqkch"]
@@ -866,6 +1172,7 @@ tracks/14/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_tuyoq"]
 _data = {
 &"RESET": SubResource("Animation_qlg0r"),
+&"aim": SubResource("Animation_y4r1p"),
 &"slide": SubResource("Animation_dqkch"),
 &"vault": SubResource("Animation_tuyoq"),
 &"wall_grip": SubResource("Animation_fjrip"),
@@ -915,7 +1222,7 @@ texture = ExtResource("2_g2els")
 
 [node name="armrbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone" unique_id=187589880]
 position = Vector2(12.683762, -14.426441)
-rest = Transform2D(0.9996206, -0.027540352, 0.027540352, 0.9996206, 12.683762, -14.426441)
+rest = Transform2D(0.99962074, -0.027540354, 0.027540354, 0.99962074, 12.683762, -14.426441)
 
 [node name="armr" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone/armrbone" unique_id=151391301]
 z_index = 11
@@ -926,7 +1233,7 @@ texture = ExtResource("3_dqkch")
 
 [node name="handrbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone/armrbone" unique_id=57599140]
 position = Vector2(2.0672138, -22.928726)
-rest = Transform2D(0.998251, 0.059119448, -0.059119448, 0.998251, 2.0672138, -22.928726)
+rest = Transform2D(0.99825096, 0.059119444, -0.059119444, 0.99825096, 2.0672138, -22.928726)
 
 [node name="handr" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone/armrbone/handrbone" unique_id=318836002]
 z_index = 12
@@ -934,6 +1241,9 @@ position = Vector2(11.801257, 4.553052)
 rotation = 0.98738617
 scale = Vector2(0.028200835, 0.028443731)
 texture = ExtResource("4_qlg0r")
+
+[node name="handler" type="Node2D" parent="rootsprite/Skeleton2D/headbone/armrbone/handrbone" unique_id=53634484]
+position = Vector2(21.252455, 4.35891)
 
 [node name="armlbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone" unique_id=1651511405]
 position = Vector2(12.521494, 10.593025)
@@ -948,7 +1258,7 @@ texture = ExtResource("3_dqkch")
 
 [node name="handlbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone/armlbone" unique_id=561750108]
 position = Vector2(-2.0537708, 20.306824)
-rest = Transform2D(0.9986393, -0.05215241, 0.05215241, 0.9986393, -2.0537708, 20.306824)
+rest = Transform2D(0.9986393, -0.052152406, 0.052152406, 0.9986393, -2.0537708, 20.306824)
 
 [node name="handl" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone/armlbone/handlbone" unique_id=978682411]
 z_index = 9
@@ -956,6 +1266,9 @@ position = Vector2(12.298737, -3.8131728)
 rotation = 2.2109919
 scale = Vector2(-0.028, 0.028)
 texture = ExtResource("4_qlg0r")
+
+[node name="handlel" type="Node2D" parent="rootsprite/Skeleton2D/headbone/armlbone/handlbone" unique_id=1080367207]
+position = Vector2(21.529469, -3.896524)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="rootsprite" unique_id=829428115]
 libraries/ = SubResource("AnimationLibrary_tuyoq")
@@ -982,7 +1295,9 @@ scale = Vector2(1.4799995, 1.2800002)
 shape = SubResource("CapsuleShape2D_30y18")
 debug_color = Color(0.7592521, 0.7581912, 0.7552986, 1)
 
-[node name="fart" type="CPUParticles2D" parent="." unique_id=1870572779]
+[node name="particles" type="Node2D" parent="." unique_id=260857429]
+
+[node name="fart" type="CPUParticles2D" parent="particles" unique_id=1870572779]
 z_index = 10
 position = Vector2(3, 9)
 emitting = false
@@ -997,6 +1312,13 @@ scale_amount_min = 3.0
 scale_amount_max = 4.0
 scale_amount_curve = SubResource("Curve_n6n5r")
 color = Color(0.26666668, 0.6784314, 0.36078432, 0.5647059)
+
+[node name="inventory" parent="." unique_id=1644826705 instance=ExtResource("8_ur7pv")]
+
+[node name="gun" parent="inventory" unique_id=1186063444 instance=ExtResource("8_smehm")]
+position = Vector2(29.000002, -20)
+rotation = -2.392997
+scale = Vector2(0.75, -0.75)
 
 [connection signal="area_entered" from="player_detector2d" to="." method="touched_wall"]
 [connection signal="area_exited" from="player_detector2d" to="." method="exited_wall"]

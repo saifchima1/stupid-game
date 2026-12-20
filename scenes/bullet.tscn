@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://d2q65yppf251g"]
+
+[ext_resource type="Script" uid="uid://bn8lmw0256fnh" path="res://scripts/bullet.gd" id="1_v7oki"]
+[ext_resource type="Texture2D" uid="uid://sv20w2l4ugir" path="res://images/weapons/4x/Set 32x32.png" id="2_v8qja"]
+
+[node name="bullet" type="Node2D" unique_id=2121294218]
+scale = Vector2(0.1, 0.1)
+script = ExtResource("1_v7oki")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=423554445]
+rotation = 1.5707964
+texture = ExtResource("2_v8qja")
+region_enabled = true
+region_rect = Rect2(302.09955, 415.1488, 37.261475, 64.19519)
