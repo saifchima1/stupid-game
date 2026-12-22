@@ -1,4 +1,4 @@
-class_name bullet extends Node2D
+class_name Bullet extends Node2D
 
 @export var speed := 10000
 @onready var origin := global_position

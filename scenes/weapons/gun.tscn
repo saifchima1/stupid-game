@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://c6argilq8ntme"]
+
+[ext_resource type="Script" uid="uid://dyjhrs5r73017" path="res://scripts/gun.gd" id="1_vk1bi"]
+[ext_resource type="Texture2D" uid="uid://cdjxoat8d8ygi" path="res://images/weapons/pistol.png" id="2_dk5gl"]
+
+[sub_resource type="Gradient" id="Gradient_og67c"]
+offsets = PackedFloat32Array(0, 0.50644493, 1)
+colors = PackedColorArray(1, 0.9362729, 0.7672055, 1, 1, 0.97800004, 0.33999997, 1, 1, 0.68333334, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_haq8l"]
+gradient = SubResource("Gradient_og67c")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_og67c"]
+particle_flag_disable_z = true
+initial_velocity_min = 5.0
+initial_velocity_max = 10.0
+angular_velocity_min = 98.97998
+angular_velocity_max = 98.97998
+gravity = Vector3(0, 0, 0)
+color = Color(0.9644483, 0.96344477, 0.89931196, 1)
+color_initial_ramp = SubResource("GradientTexture1D_haq8l")
+
+[node name="gun" type="Node2D" unique_id=1186063444]
+script = ExtResource("1_vk1bi")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=884232855]
+z_index = 6
+position = Vector2(3, 2)
+scale = Vector2(0.005, 0.005)
+texture = ExtResource("2_dk5gl")
+
+[node name="barrel" type="Node2D" parent="." unique_id=1222699344]
+position = Vector2(16, -5)
+
+[node name="shoot_vfx" type="GPUParticles2D" parent="." unique_id=1864573424]
+z_index = 5
+position = Vector2(17, -5)
+emitting = false
+amount = 25
+speed_scale = 5.0
+explosiveness = 0.5
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_og67c")

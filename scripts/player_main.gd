@@ -120,7 +120,6 @@ func wallkicking(delta:float,direction:float,condition:bool,wallkick_ref:player_
 	if condition:
 		state.is_wallkicking = true
 		rotate_player(direction)
-		animation_player.play("wall_kick")
 		wallkick_ref.wallkick_dir = Vector2(wallkick_ref.WALLKICK_SPEED/1.5*direction,JUMP_VELOCITY/1.45)
 		wallkick_ref.wallkick_time = wallkick_ref.WALLKICK_DURATION
 		state.is_dashing = false
@@ -146,7 +145,6 @@ func vaulting(delta:float)->void:
 	if not vault.vaultcd && vault.canvault && Input.is_action_just_pressed("jump"):
 		obstacle = raycast.get_collider(0).get_parent()
 		obstacle.set_collision_layer_value(1,false)
-		animation_player.play("vault")
 		state.is_vaulting = true
 		vault.vaultcd = true
 		vault.vaulttime = vault.VAULTING_DURATION
@@ -178,6 +176,7 @@ var slowmo := player_slowmo.new()
 
 @onready var health: Health = $health
 @onready var animation_player: AnimationPlayer = $rootsprite/AnimationPlayer
+@onready var animation_tree: AnimationTree = $"rootsprite/AnimationTree"
 @onready var burp: AudioStreamPlayer2D = $audio/burp
 
 
@@ -186,24 +185,40 @@ var initialize := 0
 var obstacle: StaticBody2D 
 
 func aim()->void:
-	var left_arm:Bone2D = skeleton_2d.find_child("armrbone")
-	var right_arm:Bone2D = skeleton_2d.find_child("armlbone")
-	
-	rotate_player(get_global_mouse_position().x - left_arm.global_position.x)
+	var left_arm:Bone2D = skeleton_2d.find_child("armlbone")
+	var right_arm:Bone2D = skeleton_2d.find_child("armrbone")
+	var right_hand:Bone2D = skeleton_2d.find_child("handrbone")
+	var left_hand:Bone2D = skeleton_2d.find_child("handlbone")
+	var direction:float = get_global_mouse_position().x - left_arm.global_position.x
 
-	animation_player.play("aim")
-	animation_player.stop()
+	if direction >= 15:
+		rotate_player(1)
+	elif direction <= -15:
+		rotate_player(-1)
+
+	if animation_tree:
+		animation_tree.active = false
+
+		right_arm.scale.x = -1
+		right_hand.scale.x = -1
+		right_hand.rotation_degrees = 95
+
+		left_hand.scale.y = -1
+		left_hand.rotation_degrees = 76
 
 	left_arm.look_at(get_global_mouse_position())
 	right_arm.look_at(get_global_mouse_position())
-	left_arm.rotation_degrees += 90
-	right_arm.rotation_degrees -= 90
+	left_arm.rotation_degrees -= 90
+	right_arm.rotation_degrees += 90
 
 func _physics_process(delta: float) -> void:
 	input_envoirment()
 	basic_movement(delta)
+	animation_handler()
 
 func input_envoirment() -> void:
+	if not state.is_aiming:
+		animation_tree.active = true
 
 	#input tracking
 	input.direction = Vector2(Input.get_axis("left","right"),Input.get_axis("up","down"))
@@ -297,8 +312,6 @@ func basic_movement(delta:float) -> void:
 	#sliding handling
 	if Input.is_action_pressed("down") && velocity.x != 0 && state.onfloor:
 		state.is_sliding = true
-		if not state.is_aiming:
-			animation_player.play("slide")
 		velocity.x = move_toward(velocity.x,0.0,delta*125)
 	else:
 		state.is_sliding = false
@@ -310,7 +323,6 @@ func basic_movement(delta:float) -> void:
 	
 	#wallrun handling
 	if wallrun.canwallrun && wallrun.wallrunning_left > 0 && direction != 0 && not is_on_floor() && Input.is_action_just_pressed("jump"):
-		animation_player.play("wall_run")
 		gravity = get_gravity()/wallrun.WALLRUN_DOWNRES
 		state.is_wallrunning = true
 	elif state.is_wallrunning && (not wallrun.canwallrun || not input.jump || state.onfloor):
@@ -326,7 +338,6 @@ func basic_movement(delta:float) -> void:
 	if state.is_wallgriping && not wallrun.canwallrun && not is_on_floor() && not vault.canvault:
 		var wall_dir := get_wall_normal()
 		rotate_player(-wall_dir.x)
-		animation_player.play("wall_grip")
 		if velocity.y >= 0:
 			gravity = get_gravity()/3.5
 		else:
@@ -352,8 +363,7 @@ func basic_movement(delta:float) -> void:
 			velocity.x = move_toward(velocity.x,0,SPEED_DEPT)
 		else:
 			velocity.x = move_toward(velocity.x,0,AIR_DEPT)
-	if not state.is_aiming && not state.is_wallrunning && not state.is_wallgriping && not state.is_sliding && not state.is_vaulting && not state.is_wallkicking:
-		animation_player.play("RESET")
+	#if not state.is_aiming && not state.is_wallrunning && not state.is_wallgriping && not state.is_sliding && not state.is_vaulting && not state.is_wallkicking:
 	
 	#handle slow motion
 	if Input.is_action_just_pressed("slow mo"):
@@ -382,6 +392,32 @@ func basic_movement(delta:float) -> void:
 		slowmo.slowmo_cd -= delta
 
 	move_and_slide()
+
+var _prev_anim_flags = {}
+
+func _sync_oneshot(flag_name: String, active_state: bool, param_path: String) -> void:
+	var was_active: bool = _prev_anim_flags.get(flag_name, false)
+	if active_state == was_active:
+		return
+	_prev_anim_flags[flag_name] = active_state
+
+	var req_path := "parameters/%s/request" % param_path
+	var act_path := "parameters/%s/active" % param_path
+	if active_state and not animation_tree[act_path]:
+		animation_tree[req_path] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+	elif not active_state and animation_tree[act_path]:
+		animation_tree[req_path] = AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT
+
+func animation_handler():
+	if not animation_tree.active:
+		return
+	_sync_oneshot("slide", state.is_sliding, "oneshot slide")
+	_sync_oneshot("vault", state.is_vaulting, "oneshot vault")
+	_sync_oneshot("aim", state.is_aiming, "OneShot aim")
+	_sync_oneshot("wallrun", state.is_wallrunning, "OneShot wallrun")
+	_sync_oneshot("wallgrip", state.is_wallgriping, "OneShot wallgrip")
+	_sync_oneshot("wallrun", state.is_wallrunning, "OneShot wallrun")
+	_sync_oneshot("wallkick", state.is_wallkicking, "OneShot wallkick")
 
 func touched_wall(area: Area2D) -> void:
 	if area.is_in_group("wallrun"):

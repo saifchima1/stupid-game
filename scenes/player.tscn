@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://bswexvosnixv5" path="res://images/hand.png" id="4_qlg0r"]
 [ext_resource type="AudioStream" uid="uid://bts8npaihsfvg" path="res://audio/burp-meme-ultra.mp3" id="5_qlg0r"]
 [ext_resource type="AudioStream" uid="uid://cricti48fu2l0" path="res://audio/fart-with-reverb.mp3" id="6_tuyoq"]
-[ext_resource type="PackedScene" uid="uid://c6argilq8ntme" path="res://scenes/gun.tscn" id="8_smehm"]
 [ext_resource type="PackedScene" uid="uid://bekj05cw7v3yr" path="res://inventory.tscn" id="8_ur7pv"]
 
 [sub_resource type="Animation" id="Animation_qlg0r"]
@@ -1180,6 +1179,70 @@ _data = {
 &"wall_run": SubResource("Animation_ur7pv")
 }
 
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_ur7pv"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_y4r1p"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_d2wvv"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_f1ej7"]
+animation = &"RESET"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_3v2ag"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jej6c"]
+animation = &"aim"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_oprun"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_a8ls1"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qfm1y"]
+animation = &"slide"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fulsm"]
+animation = &"vault"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_4r5pv"]
+animation = &"wall_grip"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_60mlk"]
+animation = &"wall_kick"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i4ail"]
+animation = &"wall_run"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_pobt5"]
+graph_offset = Vector2(-52.845146, 165.0214)
+nodes/output/position = Vector2(1648, 464)
+"nodes/OneShot wallrun 2/node" = SubResource("AnimationNodeAnimation_f1ej7")
+"nodes/OneShot wallrun 2/position" = Vector2(-1552, 256)
+"nodes/oneshot slide/node" = SubResource("AnimationNodeOneShot_oprun")
+"nodes/oneshot slide/position" = Vector2(-1136, 224)
+nodes/slide/node = SubResource("AnimationNodeAnimation_qfm1y")
+nodes/slide/position = Vector2(-1472, 464)
+nodes/wallrun/node = SubResource("AnimationNodeAnimation_i4ail")
+nodes/wallrun/position = Vector2(-784, 704)
+nodes/aim/node = SubResource("AnimationNodeAnimation_jej6c")
+nodes/aim/position = Vector2(-1056, 704)
+"nodes/OneShot wallrun/node" = SubResource("AnimationNodeOneShot_3v2ag")
+"nodes/OneShot wallrun/position" = Vector2(-592, 432)
+"nodes/oneshot vault/node" = SubResource("AnimationNodeOneShot_a8ls1")
+"nodes/oneshot vault/position" = Vector2(784, 336)
+"nodes/OneShot wallgrip/node" = SubResource("AnimationNodeOneShot_y4r1p")
+"nodes/OneShot wallgrip/position" = Vector2(-160, 400)
+nodes/wallgrip/node = SubResource("AnimationNodeAnimation_4r5pv")
+nodes/wallgrip/position = Vector2(-368, 704)
+"nodes/OneShot wallkick/node" = SubResource("AnimationNodeOneShot_d2wvv")
+"nodes/OneShot wallkick/position" = Vector2(288, 368)
+nodes/wallkick/node = SubResource("AnimationNodeAnimation_60mlk")
+nodes/wallkick/position = Vector2(64, 704)
+nodes/vault/node = SubResource("AnimationNodeAnimation_fulsm")
+nodes/vault/position = Vector2(528, 688)
+"nodes/OneShot aim/node" = SubResource("AnimationNodeOneShot_ur7pv")
+"nodes/OneShot aim/position" = Vector2(-864, 384)
+node_connections = [&"output", 0, &"oneshot vault", &"oneshot slide", 0, &"OneShot wallrun 2", &"oneshot slide", 1, &"slide", &"OneShot wallrun", 0, &"OneShot aim", &"OneShot wallrun", 1, &"wallrun", &"oneshot vault", 0, &"OneShot wallkick", &"oneshot vault", 1, &"vault", &"OneShot wallgrip", 0, &"OneShot wallrun", &"OneShot wallgrip", 1, &"wallgrip", &"OneShot wallkick", 0, &"OneShot wallgrip", &"OneShot wallkick", 1, &"wallkick", &"OneShot aim", 0, &"oneshot slide", &"OneShot aim", 1, &"aim"]
+
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_30y18"]
 radius = 8.62068
 
@@ -1273,6 +1336,34 @@ position = Vector2(21.529469, -3.896524)
 [node name="AnimationPlayer" type="AnimationPlayer" parent="rootsprite" unique_id=829428115]
 libraries/ = SubResource("AnimationLibrary_tuyoq")
 
+[node name="AnimationTree" type="AnimationTree" parent="rootsprite" unique_id=1014083661]
+tree_root = SubResource("AnimationNodeBlendTree_pobt5")
+anim_player = NodePath("../AnimationPlayer")
+"parameters/oneshot slide/active" = false
+"parameters/oneshot slide/internal_active" = false
+"parameters/oneshot slide/request" = 0
+"parameters/oneshot slide/observer" = null
+"parameters/OneShot wallrun/active" = false
+"parameters/OneShot wallrun/internal_active" = false
+"parameters/OneShot wallrun/request" = 0
+"parameters/OneShot wallrun/observer" = null
+"parameters/oneshot vault/active" = false
+"parameters/oneshot vault/internal_active" = false
+"parameters/oneshot vault/request" = 0
+"parameters/oneshot vault/observer" = null
+"parameters/OneShot wallgrip/active" = false
+"parameters/OneShot wallgrip/internal_active" = false
+"parameters/OneShot wallgrip/request" = 0
+"parameters/OneShot wallgrip/observer" = null
+"parameters/OneShot wallkick/active" = false
+"parameters/OneShot wallkick/internal_active" = false
+"parameters/OneShot wallkick/request" = 0
+"parameters/OneShot wallkick/observer" = null
+"parameters/OneShot aim/active" = false
+"parameters/OneShot aim/internal_active" = false
+"parameters/OneShot aim/request" = 0
+"parameters/OneShot aim/observer" = null
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=188594936]
 z_index = 10
 position = Vector2(2, 1)
@@ -1314,11 +1405,6 @@ scale_amount_curve = SubResource("Curve_n6n5r")
 color = Color(0.26666668, 0.6784314, 0.36078432, 0.5647059)
 
 [node name="inventory" parent="." unique_id=1644826705 instance=ExtResource("8_ur7pv")]
-
-[node name="gun" parent="inventory" unique_id=1186063444 instance=ExtResource("8_smehm")]
-position = Vector2(29.000002, -20)
-rotation = -2.392997
-scale = Vector2(0.75, -0.75)
 
 [connection signal="area_entered" from="player_detector2d" to="." method="touched_wall"]
 [connection signal="area_exited" from="player_detector2d" to="." method="exited_wall"]
