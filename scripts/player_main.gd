@@ -348,7 +348,7 @@ func basic_movement(delta:float) -> void:
 	wallkicking(delta,-direction, is_on_wall() && not is_on_floor() && Input.is_action_just_pressed("jump") && direction && wallkick.wallkick_time <= 0.0 && not vault.canvault,wallkick)
 	
 	#walking
-	if direction && not state.is_wallrunning && not state.is_wallgriping && not state.is_sliding && not state.is_vaulting && not state.is_wallkicking:
+	if direction && not state.is_wallrunning && not state.is_sliding && not state.is_vaulting && not state.is_wallkicking:
 		var move := direction * acceleration
 		if not state.is_aiming:
 			rotate_player(direction)

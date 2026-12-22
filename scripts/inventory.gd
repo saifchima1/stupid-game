@@ -2,11 +2,11 @@ class_name inventory extends Node2D
 
 @onready var player: Player = $".."
 
-@onready var arml: Bone2D = $"../rootsprite/Skeleton2D/headbone/armlbone"
+@onready var handr: Bone2D = $"../rootsprite/Skeleton2D/headbone/armrbone/handrbone"
 @onready var armr: Bone2D = $"../rootsprite/Skeleton2D/headbone/armrbone"
 
 @onready var handl: Bone2D = $"../rootsprite/Skeleton2D/headbone/armlbone/handlbone"
-@onready var handr: Bone2D = $"../rootsprite/Skeleton2D/headbone/armrbone/handrbone"
+@onready var arml: Bone2D = $"../rootsprite/Skeleton2D/headbone/armlbone"
 
 @onready var handlel: Node2D = $"../rootsprite/Skeleton2D/headbone/armlbone/handlbone/handlel"
 @onready var handler: Node2D = $"../rootsprite/Skeleton2D/headbone/armrbone/handrbone/handler"
@@ -20,11 +20,11 @@ var handl_pad := 0.0
 var handr_pad := 0.0
 
 func sync_hands()-> void:
-	arml.rotation +=deg_to_rad(arml_pad)
+	handr.rotation += deg_to_rad(handr_pad)
 	armr.rotation += deg_to_rad(armr_pad)
 
+	arml.rotation +=deg_to_rad(arml_pad)
 	handl.rotation += deg_to_rad(handl_pad)
-	handr.rotation += deg_to_rad(handr_pad)
 
 func left_shot_anim()-> void:
 	if not shotl:
@@ -40,8 +40,8 @@ func right_shot_anim()-> void:
 	if not shotr:
 		return
 	armr_pad = move_toward(armr_pad, -15, 2)
-	handr_pad = move_toward(handr_pad, -30, 5)
-	if handr_pad == -30:
+	handr_pad = move_toward(handr_pad, 30, 5)
+	if handr_pad == 30:
 		armr_pad = 0
 		handr_pad = 0
 		shotr = false
@@ -51,13 +51,8 @@ class hands_c:
 	var right: String
 var hands := hands_c.new()
 
-func _ready() -> void:
-	hands.left = "gun"
-
 const aim_dur := 3.0
 var aim_time := 0.0
-const DELAY = 0.15
-var aim_delay := DELAY
 
 var gunplayer_dir := -1
 
@@ -65,19 +60,18 @@ var shotl = false
 var shotr = false
 
 func left_fire(weapon:Weapon)->void:
-	if not hands.left:
+	if not weapon:
 		return
 	shotl = weapon.debounce<=0 || shotl
 	weapon.fire()
 
 func right_fire(weapon:Weapon)->void:
-	if not hands.right:
+	if not weapon:
 		return
 	shotr = weapon.debounce<=0 || shotr
 	weapon.fire()
 
 func _process(delta: float) -> void:
-	sync_inventory()
 	execution(delta)
 
 
@@ -102,17 +96,32 @@ func sync_inventory() -> void:
 		var left_weapon_inst:Weapon = left_weaponsrc.instantiate()
 		add_child(left_weapon_inst)
 		left_weapon_inst.name += "_left"
+		left_weapon_inst.z_index = 4
 	if not right_switch:
 		var right_weaponsrc := load("res://scenes/weapons/"+hands.right+".tscn")
 		var right_weapon_inst:Weapon = right_weaponsrc.instantiate()
 		add_child(right_weapon_inst)
 		right_weapon_inst.name += "_right"
+		right_weapon_inst.z_index = 15
 
+
+func aim_handler(left, right) -> void:
+	if left:
+		left.global_rotation = player.skeleton_2d.find_child("armlbone").global_rotation - deg_to_rad(90)
+		left.scale.y = -1
+	if right:
+		right.global_rotation = player.skeleton_2d.find_child("armrbone").global_rotation - deg_to_rad(90)
+		right.scale.y = -1
+		right.scale.x = -player.get_node("rootsprite").scale.x
 
 
 func execution(delta: float) -> void:
-	var left = get_node(hands.left+"_left")
-	var right = get_node(hands.right+"_right")
+	var left = null
+	var right = null
+	if has_node(hands.left+"_left"):
+		left = get_node(hands.left+"_left")
+	if has_node(hands.right+"_right"):
+		right = get_node(hands.right+"_right")
 	left_shot_anim()
 	right_shot_anim()
 
@@ -123,40 +132,50 @@ func execution(delta: float) -> void:
 		left.scale.x = -player.get_node("rootsprite").scale.x
 
 		if Input.is_action_pressed("left fire") && state_condition:
-			left.global_rotation = player.skeleton_2d.find_child("armlbone").global_rotation - deg_to_rad(90)
-			left.scale.y = -1
+			aim_handler(left,right)
 			aim_time = aim_dur
 			player.state.is_aiming = true
-			await get_tree().create_timer(aim_delay).timeout
-			aim_delay = 0.0
 			left_fire(left)
 
 	if right:
 		right.global_position = handler.global_position
-		right.scale.x = -player.get_node("rootsprite").scale.x
 		if Input.is_action_pressed("right fire") && state_condition:
-			right.global_rotation = player.skeleton_2d.find_child("armrbone").global_rotation + deg_to_rad(90)
-			right.scale.y = -1
+			aim_handler(left,right)
 			aim_time = aim_dur
 			player.state.is_aiming = true
-			await get_tree().create_timer(aim_delay).timeout
-			aim_delay = 0.0
-			right_fire(left)
+			right_fire(right)
 
-	if aim_time >= 0:
+	if aim_time > 0:
 		aim_time -= delta
-		if left:
-			left.global_rotation = player.skeleton_2d.find_child("armlbone").global_rotation - deg_to_rad(90)
-			left.scale.y = -1
-		if right:
-			right.global_rotation = player.skeleton_2d.find_child("armrbone").global_rotation + deg_to_rad(90)
-			right.scale.y = -1
-	else:
-		aim_delay = DELAY
+		aim_handler(left,right)
+	else :
 		player.state.is_aiming = false
+		if right:
+			right.scale.x = player.get_node("rootsprite").scale.x
+			right.scale.y = 1
+			right.rotation_degrees = 25*-right.scale.x
 		if left:
 			left.rotation_degrees = 25*-left.scale.x
 			left.scale.y = 1
-		if right:
-			right.rotation_degrees = 25
-			right.scale.y = 1
+			
+	if not state_condition:
+		aim_time = 0
+
+
+func _on_collecting_weapon(area: Area2D) -> void:
+	if not area.is_in_group("floating_weapon"):
+		return
+	var meta:Floaties = area.get_node("..")
+	var weapon_name:String = meta.weapon_name
+	#lazy alias remove it later XDXDXXDDXDXDXDLDDLLOOLOLOLOLOL
+	if meta.weapon_name == "pistol":
+		weapon_name = "gun"
+	
+	if hands.left == "":
+		hands.left = weapon_name
+		meta.equiped = true
+		sync_inventory()
+	elif hands.right == "":
+		hands.right = weapon_name
+		meta.equiped = true
+		sync_inventory()

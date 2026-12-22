@@ -1243,10 +1243,13 @@ nodes/vault/position = Vector2(528, 688)
 "nodes/OneShot aim/position" = Vector2(-864, 384)
 node_connections = [&"output", 0, &"oneshot vault", &"oneshot slide", 0, &"OneShot wallrun 2", &"oneshot slide", 1, &"slide", &"OneShot wallrun", 0, &"OneShot aim", &"OneShot wallrun", 1, &"wallrun", &"oneshot vault", 0, &"OneShot wallkick", &"oneshot vault", 1, &"vault", &"OneShot wallgrip", 0, &"OneShot wallrun", &"OneShot wallgrip", 1, &"wallgrip", &"OneShot wallkick", 0, &"OneShot wallgrip", &"OneShot wallkick", 1, &"wallkick", &"OneShot aim", 0, &"oneshot slide", &"OneShot aim", 1, &"aim"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_30y18"]
-radius = 8.62068
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ewsxe"]
+size = Vector2(11.688825, 20)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sh6rx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_smehm"]
+size = Vector2(18.812935, 16.082464)
 
 [sub_resource type="Curve" id="Curve_n6n5r"]
 _data = [Vector2(0.12554112, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.41964293), 0.0, 0.0, 0, 0]
@@ -1273,33 +1276,36 @@ health = 200.0
 position = Vector2(2, 12)
 
 [node name="headbone" type="Bone2D" parent="rootsprite/Skeleton2D" unique_id=495197110]
+z_index = 5
 rotation = 4.712285
 rest = Transform2D(-0.04644753, -0.99892074, 0.99892074, -0.04644753, 0, 0)
 
 [node name="head" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone" unique_id=134284373]
-z_index = 5
+z_index = 9
 position = Vector2(9.036735, -0.58089495)
 rotation = 1.6172606
 scale = Vector2(0.06796875, 0.06388889)
 texture = ExtResource("2_g2els")
 
 [node name="armrbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone" unique_id=187589880]
+z_index = 6
 position = Vector2(12.683762, -14.426441)
 rest = Transform2D(0.99962074, -0.027540354, 0.027540354, 0.99962074, 12.683762, -14.426441)
 
 [node name="armr" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone/armrbone" unique_id=151391301]
-z_index = 11
+z_index = 5
 position = Vector2(1.5562911, -11.940599)
 rotation = 1.8575501
 scale = Vector2(0.026379693, 0.02313831)
 texture = ExtResource("3_dqkch")
 
 [node name="handrbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone/armrbone" unique_id=57599140]
+z_index = 6
 position = Vector2(2.0672138, -22.928726)
 rest = Transform2D(0.99825096, 0.059119444, -0.059119444, 0.99825096, 2.0672138, -22.928726)
 
 [node name="handr" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone/armrbone/handrbone" unique_id=318836002]
-z_index = 12
+z_index = 5
 position = Vector2(11.801257, 4.553052)
 rotation = 0.98738617
 scale = Vector2(0.028200835, 0.028443731)
@@ -1309,22 +1315,24 @@ texture = ExtResource("4_qlg0r")
 position = Vector2(21.252455, 4.35891)
 
 [node name="armlbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone" unique_id=1651511405]
+z_index = 4
 position = Vector2(12.521494, 10.593025)
 rest = Transform2D(0.99969417, 0.02472918, -0.02472918, 0.99969417, 12.521494, 10.593025)
 
 [node name="arml" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone/armlbone" unique_id=46687115]
-z_index = 1
+z_index = 4
 position = Vector2(0.48799753, 11.034576)
 rotation = 1.2543144
 scale = Vector2(-0.026, 0.023)
 texture = ExtResource("3_dqkch")
 
 [node name="handlbone" type="Bone2D" parent="rootsprite/Skeleton2D/headbone/armlbone" unique_id=561750108]
+z_index = 4
 position = Vector2(-2.0537708, 20.306824)
 rest = Transform2D(0.9986393, -0.052152406, 0.052152406, 0.9986393, -2.0537708, 20.306824)
 
 [node name="handl" type="Sprite2D" parent="rootsprite/Skeleton2D/headbone/armlbone/handlbone" unique_id=978682411]
-z_index = 9
+z_index = 4
 position = Vector2(12.298737, -3.8131728)
 rotation = 2.2109919
 scale = Vector2(-0.028, 0.028)
@@ -1366,9 +1374,9 @@ anim_player = NodePath("../AnimationPlayer")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=188594936]
 z_index = 10
-position = Vector2(2, 1)
-scale = Vector2(1.3634704, 1.160776)
-shape = SubResource("CapsuleShape2D_30y18")
+position = Vector2(1.4999995, 1)
+scale = Vector2(2.138795, 1.7614627)
+shape = SubResource("RectangleShape2D_ewsxe")
 
 [node name="ShapeCast2D" type="ShapeCast2D" parent="." unique_id=1435842883]
 position = Vector2(25, 0.99999994)
@@ -1381,9 +1389,9 @@ collide_with_bodies = false
 [node name="player_detector2d" type="Area2D" parent="." unique_id=1363513443]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="player_detector2d" unique_id=1894236924]
-position = Vector2(2, 0.99999994)
-scale = Vector2(1.4799995, 1.2800002)
-shape = SubResource("CapsuleShape2D_30y18")
+position = Vector2(1.5000002, 0.50000095)
+scale = Vector2(1.3288729, 2.1762836)
+shape = SubResource("RectangleShape2D_smehm")
 debug_color = Color(0.7592521, 0.7581912, 0.7552986, 1)
 
 [node name="particles" type="Node2D" parent="." unique_id=260857429]
@@ -1407,4 +1415,5 @@ color = Color(0.26666668, 0.6784314, 0.36078432, 0.5647059)
 [node name="inventory" parent="." unique_id=1644826705 instance=ExtResource("8_ur7pv")]
 
 [connection signal="area_entered" from="player_detector2d" to="." method="touched_wall"]
+[connection signal="area_entered" from="player_detector2d" to="inventory" method="_on_collecting_weapon"]
 [connection signal="area_exited" from="player_detector2d" to="." method="exited_wall"]

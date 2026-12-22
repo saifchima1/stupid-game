@@ -32,6 +32,7 @@ project/assembly_name="stupid_game"
 
 wallrun="walls that u could run on breh"
 vault=""
+floating_weapon=""
 
 [input]
 

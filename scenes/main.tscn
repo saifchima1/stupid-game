@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ewdentlanus4" path="res://scenes/player.tscn" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://c2jw13b2ibft" path="res://scenes/wallrun_wall.tscn" id="3_jyhfs"]
 [ext_resource type="Script" uid="uid://dof5x2degyt3k" path="res://scripts/camera_2d.gd" id="3_sugp2"]
+[ext_resource type="PackedScene" uid="uid://c0y0v4xyragje" path="res://floating_weapon.tscn" id="3_tbgi4"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_30y18"]
 
@@ -108,3 +109,11 @@ shape = SubResource("RectangleShape2D_sh6rx")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D4" unique_id=51678484]
 position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_dlatk")
+
+[node name="floating_weapon" parent="." unique_id=957356989 instance=ExtResource("3_tbgi4")]
+position = Vector2(770, 509)
+forever = true
+
+[node name="floating_weapon2" parent="." unique_id=1206510836 instance=ExtResource("3_tbgi4")]
+position = Vector2(862, 508)
+forever = true

@@ -46,7 +46,7 @@ func fire() -> void:
 	get_tree().root.add_child(bullet_inst)
 	bullet_inst.global_position = $"barrel".global_position
 	#handles spray
-	bullet_inst.global_rotation = global_rotation + randf_range(-stats["spray"],stats["spray"])
+	bullet_inst.global_rotation = $"barrel".global_rotation + randf_range(-stats["spray"],stats["spray"])
 
 func handle_vfx() -> void:
 	shot_vfx.emitting = true
