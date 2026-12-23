@@ -263,7 +263,7 @@ func input_envoirment() -> void:
 	else:
 		wallkick.canwallkick = true
 	
-	if raycast.is_colliding() and raycast.get_collider(0).is_in_group("vault"):
+	if raycast.is_colliding() and raycast.get_collider(0) and raycast.get_collider(0).is_in_group("vault"):
 		vault.canvault = true
 	else:
 		vault.canvault = false

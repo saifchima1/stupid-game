@@ -1,4 +1,4 @@
-class_name Floaties extends Node2D
+class_name Floaties extends RigidBody2D
 
 @export_enum("pistol") var weapon_name = "pistol"
 
@@ -24,3 +24,6 @@ func _process(delta: float) -> void:
 		queue_free()
 	if not forever && timer > 0.0:
 		timer -= delta
+	#an other lazy alias sheeeesh
+	if weapon_name == "gun":
+		weapon_name = "pistol"

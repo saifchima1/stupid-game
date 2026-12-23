@@ -2,6 +2,8 @@ class_name inventory extends Node2D
 
 @onready var player: Player = $".."
 
+@onready var rootsprite:Sprite2D = $"../rootsprite"
+
 @onready var handr: Bone2D = $"../rootsprite/Skeleton2D/headbone/armrbone/handrbone"
 @onready var armr: Bone2D = $"../rootsprite/Skeleton2D/headbone/armrbone"
 
@@ -105,6 +107,25 @@ func sync_inventory() -> void:
 		right_weapon_inst.z_index = 15
 
 
+func throw(weapon:String):
+		var floaty = preload("res://scenes/weapons/floaties/floating_weapon.tscn")
+		var floaty_inst:Floaties = floaty.instantiate()
+		get_tree().root.add_child(floaty_inst)
+		floaty_inst.weapon_name = weapon
+		floaty_inst.global_position = player.global_position+Vector2(rootsprite.scale.x*67,-35)
+		floaty_inst.apply_central_impulse(Vector2(rootsprite.scale.x*200+player.velocity.x,-300))
+
+func throw_handler() -> void:
+	if Input.is_action_just_pressed("throw left") && hands.left != "":
+		throw(hands.left)
+		hands.left = ""
+		sync_inventory()
+	if Input.is_action_just_pressed("throw right") && hands.right != "":
+		throw(hands.right)
+		hands.right = ""
+		sync_inventory()
+
+
 func aim_handler(left, right) -> void:
 	if left:
 		left.global_rotation = player.skeleton_2d.find_child("armlbone").global_rotation - deg_to_rad(90)
@@ -126,6 +147,9 @@ func execution(delta: float) -> void:
 	right_shot_anim()
 
 	sync_hands()
+
+	throw_handler()
+
 	var state_condition := (not player.state.is_wallgriping && not player.state.is_wallrunning && not player.state.is_vaulting && not player.state.is_wallkicking)
 	if left:
 		left.global_position = handlel.global_position
