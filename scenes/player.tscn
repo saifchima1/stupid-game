@@ -1,13 +1,36 @@
 [gd_scene format=3 uid="uid://ewdentlanus4"]
 
-[ext_resource type="Script" uid="uid://dip5n4jrvo34p" path="res://scripts/player_main.gd" id="1_3vyb7"]
+[ext_resource type="Script" uid="uid://4a8peuwr4wgs" path="res://scripts/player_main.gd" id="1_3vyb7"]
 [ext_resource type="PackedScene" uid="uid://813s71loa4yv" path="res://scenes/health.tscn" id="2_fjrip"]
 [ext_resource type="Texture2D" uid="uid://c5ctmvpxi1kwf" path="res://images/body.png" id="2_g2els"]
 [ext_resource type="Texture2D" uid="uid://c1d6jcfy2yye5" path="res://images/arm.png" id="3_dqkch"]
 [ext_resource type="Texture2D" uid="uid://bswexvosnixv5" path="res://images/hand.png" id="4_qlg0r"]
+[ext_resource type="AudioStream" uid="uid://oq61x04m2lpo" path="res://audio/dying.mp3" id="4_ur7pv"]
 [ext_resource type="AudioStream" uid="uid://bts8npaihsfvg" path="res://audio/burp-meme-ultra.mp3" id="5_qlg0r"]
+[ext_resource type="PackedScene" uid="uid://bu5jjsn2huwlg" path="res://scenes/hurtbox.tscn" id="5_y4r1p"]
 [ext_resource type="AudioStream" uid="uid://cricti48fu2l0" path="res://audio/fart-with-reverb.mp3" id="6_tuyoq"]
-[ext_resource type="PackedScene" uid="uid://bekj05cw7v3yr" path="res://inventory.tscn" id="8_ur7pv"]
+[ext_resource type="PackedScene" uid="uid://bekj05cw7v3yr" path="res://scenes/inventory.tscn" id="8_ur7pv"]
+
+[sub_resource type="Curve" id="Curve_n6n5r"]
+_data = [Vector2(0.12554112, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.41964293), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_ur7pv"]
+offsets = PackedFloat32Array(0, 0.3219697)
+colors = PackedColorArray(0.061243735, 0.4595672, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4ra3w"]
+gradient = SubResource("Gradient_ur7pv")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_y4r1p"]
+particle_flag_disable_z = true
+spread = 180.0
+initial_velocity_min = 72.67
+initial_velocity_max = 72.67
+gravity = Vector3(0, 0, 0)
+scale_min = 5.0
+scale_max = 7.5
+color_ramp = SubResource("GradientTexture1D_4ra3w")
 
 [sub_resource type="Animation" id="Animation_qlg0r"]
 resource_name = "RESET"
@@ -1251,11 +1274,8 @@ size = Vector2(11.688825, 20)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_smehm"]
 size = Vector2(18.812935, 16.082464)
 
-[sub_resource type="Curve" id="Curve_n6n5r"]
-_data = [Vector2(0.12554112, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.41964293), 0.0, 0.0, 0, 0]
-point_count = 2
-
 [node name="player" type="CharacterBody2D" unique_id=1756137902]
+collision_layer = 2
 script = ExtResource("1_3vyb7")
 
 [node name="audio" type="Node2D" parent="." unique_id=1180401237]
@@ -1265,6 +1285,41 @@ stream = ExtResource("5_qlg0r")
 
 [node name="fartsfx" type="AudioStreamPlayer2D" parent="audio" unique_id=960852349]
 stream = ExtResource("6_tuyoq")
+
+[node name="death_sfx" type="AudioStreamPlayer2D" parent="audio" unique_id=740682960]
+stream = ExtResource("4_ur7pv")
+volume_db = 17.6
+
+[node name="particles" type="Node2D" parent="." unique_id=260857429]
+
+[node name="fart" type="CPUParticles2D" parent="particles" unique_id=1870572779]
+z_index = 10
+position = Vector2(3, 9)
+emitting = false
+amount = 150
+lifetime = 0.85
+emission_shape = 1
+emission_sphere_radius = 10.44
+gravity = Vector2(0, 0)
+radial_accel_min = -25.0
+radial_accel_max = -10.0
+scale_amount_min = 3.0
+scale_amount_max = 4.0
+scale_amount_curve = SubResource("Curve_n6n5r")
+color = Color(0.26666668, 0.6784314, 0.36078432, 0.5647059)
+
+[node name="DeathParticle" type="GPUParticles2D" parent="particles" unique_id=1073603845]
+z_index = 20
+emitting = false
+amount = 12
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("ParticleProcessMaterial_y4r1p")
+
+[node name="hurtbox" parent="." unique_id=1346805503 instance=ExtResource("5_y4r1p")]
+z_index = 5
+position = Vector2(1, 1)
+scale = Vector2(-1.2417994, 1.8008045)
 
 [node name="health" parent="." unique_id=1386698732 instance=ExtResource("2_fjrip")]
 capasity = 200.0
@@ -1393,24 +1448,6 @@ position = Vector2(1.5000002, 0.50000095)
 scale = Vector2(1.3288729, 2.1762836)
 shape = SubResource("RectangleShape2D_smehm")
 debug_color = Color(0.7592521, 0.7581912, 0.7552986, 1)
-
-[node name="particles" type="Node2D" parent="." unique_id=260857429]
-
-[node name="fart" type="CPUParticles2D" parent="particles" unique_id=1870572779]
-z_index = 10
-position = Vector2(3, 9)
-emitting = false
-amount = 150
-lifetime = 0.85
-emission_shape = 1
-emission_sphere_radius = 10.44
-gravity = Vector2(0, 0)
-radial_accel_min = -25.0
-radial_accel_max = -10.0
-scale_amount_min = 3.0
-scale_amount_max = 4.0
-scale_amount_curve = SubResource("Curve_n6n5r")
-color = Color(0.26666668, 0.6784314, 0.36078432, 0.5647059)
 
 [node name="inventory" parent="." unique_id=1644826705 instance=ExtResource("8_ur7pv")]
 

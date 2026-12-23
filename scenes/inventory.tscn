@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bekj05cw7v3yr"]
+
+[ext_resource type="Script" uid="uid://u10c6j4fy7yq" path="res://scripts/inventory.gd" id="1_pohso"]
+
+[node name="inventory" type="Node2D" unique_id=1644826705]
+script = ExtResource("1_pohso")

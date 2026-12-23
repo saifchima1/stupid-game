@@ -1,7 +1,23 @@
 [gd_scene format=3 uid="uid://d2q65yppf251g"]
 
-[ext_resource type="Script" uid="uid://bn8lmw0256fnh" path="res://scripts/bullet.gd" id="1_v7oki"]
+[ext_resource type="Script" uid="uid://wd3wrws5hwoq" path="res://scripts/bullet.gd" id="1_v7oki"]
 [ext_resource type="Texture2D" uid="uid://sv20w2l4ugir" path="res://images/weapons/4x/Set 32x32.png" id="2_v8qja"]
+[ext_resource type="Script" uid="uid://c7o0frskxecxt" path="res://scenes/bullets/gpu_particle.gd" id="3_lj7gv"]
+
+[sub_resource type="Gradient" id="Gradient_5f1na"]
+offsets = PackedFloat32Array(0, 0.50757575, 1)
+colors = PackedColorArray(0.9829714, 1, 0.7430095, 1, 1, 0.9666667, 0, 1, 1, 0.51666665, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_lainr"]
+gradient = SubResource("Gradient_5f1na")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_lj7gv"]
+particle_flag_disable_z = true
+spread = 180.0
+initial_velocity_min = 255.81
+initial_velocity_max = 255.81
+gravity = Vector3(0, 0, 0)
+color_ramp = SubResource("GradientTexture1D_lainr")
 
 [node name="bullet" type="Node2D" unique_id=2121294218]
 scale = Vector2(0.1, 0.1)
@@ -12,3 +28,19 @@ rotation = 1.5707964
 texture = ExtResource("2_v8qja")
 region_enabled = true
 region_rect = Rect2(302.09955, 415.1488, 37.261475, 64.19519)
+
+[node name="RayCast2D" type="RayCast2D" parent="." unique_id=1813753881]
+position = Vector2(-19.999998, 0)
+target_position = Vector2(89.99999, 0)
+collide_with_areas = true
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1549553443]
+emitting = false
+amount = 10
+lifetime = 0.5
+explosiveness = 0.75
+trail_lifetime = 0.09999999999999999
+trail_sections = 100
+trail_section_subdivisions = 1000
+process_material = SubResource("ParticleProcessMaterial_lj7gv")
+script = ExtResource("3_lj7gv")

@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://o30qygdkv1dr"]
+
+[ext_resource type="Script" uid="uid://5vln8guy1e1w" path="res://scripts/enemy.gd" id="1_4ra3w"]
+[ext_resource type="PackedScene" uid="uid://813s71loa4yv" path="res://scenes/health.tscn" id="1_7p1mj"]
+[ext_resource type="PackedScene" uid="uid://bu5jjsn2huwlg" path="res://scenes/hurtbox.tscn" id="2_md0e3"]
+[ext_resource type="AudioStream" uid="uid://oq61x04m2lpo" path="res://audio/dying.mp3" id="4_5uy6h"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_8tegq"]
+radius = 10.0
+height = 32.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_8tegq"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8tegq"]
+size = Vector2(20, 32)
+
+[sub_resource type="Gradient" id="Gradient_4ra3w"]
+offsets = PackedFloat32Array(0, 0.3219697)
+colors = PackedColorArray(1, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4ra3w"]
+gradient = SubResource("Gradient_4ra3w")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_5uy6h"]
+particle_flag_disable_z = true
+spread = 180.0
+initial_velocity_min = 72.67
+initial_velocity_max = 72.67
+gravity = Vector3(0, 0, 0)
+scale_min = 5.0
+scale_max = 7.5
+color_ramp = SubResource("GradientTexture1D_4ra3w")
+
+[node name="enemy" type="CharacterBody2D" unique_id=1441293612]
+collision_layer = 2
+script = ExtResource("1_4ra3w")
+
+[node name="mesh" type="MeshInstance2D" parent="." unique_id=594665859]
+modulate = Color(0.91764706, 0, 0, 1)
+mesh = SubResource("CapsuleMesh_8tegq")
+
+[node name="glasses" type="MeshInstance2D" parent="." unique_id=74728356]
+modulate = Color(0, 0, 0, 0.5647059)
+position = Vector2(-7, -8)
+scale = Vector2(13.079215, 3.0937593)
+mesh = SubResource("BoxMesh_8tegq")
+
+[node name="collision" type="CollisionShape2D" parent="." unique_id=106488195]
+shape = SubResource("RectangleShape2D_8tegq")
+
+[node name="health" parent="." unique_id=1386698732 instance=ExtResource("1_7p1mj")]
+
+[node name="hurtbox" parent="." unique_id=1754274649 instance=ExtResource("2_md0e3")]
+scale = Vector2(1, 1.6000001)
+
+[node name="DeathParticle" type="GPUParticles2D" parent="." unique_id=1755730123]
+z_index = 5
+emitting = false
+amount = 12
+one_shot = true
+explosiveness = 0.85
+process_material = SubResource("ParticleProcessMaterial_5uy6h")
+
+[node name="death_sfx" type="AudioStreamPlayer2D" parent="." unique_id=1391304019]
+stream = ExtResource("4_5uy6h")
+volume_db = 17.6

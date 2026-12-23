@@ -178,6 +178,8 @@ var slowmo := player_slowmo.new()
 @onready var animation_player: AnimationPlayer = $rootsprite/AnimationPlayer
 @onready var animation_tree: AnimationTree = $"rootsprite/AnimationTree"
 @onready var burp: AudioStreamPlayer2D = $audio/burp
+@onready var death_vfx:GPUParticles2D = $"particles/DeathParticle"
+@onready var death_sfx:AudioStreamPlayer2D = $"audio/death_sfx"
 
 
 var initialize := 0
@@ -211,10 +213,20 @@ func aim()->void:
 	left_arm.rotation_degrees -= 90
 	right_arm.rotation_degrees += 90
 
+func death_handler():
+	if health.health <= 0:
+		visible = false
+		death_sfx.reparent(get_tree().root)
+		death_sfx.play(0.2)
+		death_vfx.reparent(get_tree().root)
+		death_vfx.emitting = true
+		queue_free()
+
 func _physics_process(delta: float) -> void:
 	input_envoirment()
 	basic_movement(delta)
 	animation_handler()
+	death_handler()
 
 func input_envoirment() -> void:
 	if not state.is_aiming:

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://c0y0v4xyragje"]
+[gd_scene format=3 uid="uid://v2qbtqwvnb30"]
 
 [ext_resource type="Script" uid="uid://g0ovfluliqom" path="res://scripts/floating_weapon.gd" id="1_axqhx"]
 [ext_resource type="Texture2D" uid="uid://cdjxoat8d8ygi" path="res://images/weapons/pistol.png" id="2_ewsxe"]
