@@ -7,5 +7,5 @@ var stats := {}
 
 var debounce := 0.0
 
-func fire() -> void:
-	pass #to be overriden from a child class
+func fire() -> bool:
+	return true

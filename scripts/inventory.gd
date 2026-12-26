@@ -1,4 +1,4 @@
-class_name inventory extends Node2D
+class_name Inventory extends Node2D
 
 @onready var player: Player = $".."
 
@@ -29,24 +29,32 @@ func sync_hands()-> void:
 	handl.rotation += deg_to_rad(handl_pad)
 
 func left_shot_anim()-> void:
-	if not shotl:
+	if shotl:
+		animl = true
+	if not animl:
 		return
+
 	arml_pad = move_toward(arml_pad, -15, 2)
 	handl_pad = move_toward(handl_pad, -30, 5)
 	if handl_pad == -30:
 		arml_pad = 0
 		handl_pad = 0
 		shotl = false
+		animl = false
 
 func right_shot_anim()-> void:
-	if not shotr:
+	if shotr:
+		animr = true
+	if not animr:
 		return
+
 	armr_pad = move_toward(armr_pad, -15, 2)
 	handr_pad = move_toward(handr_pad, 30, 5)
 	if handr_pad == 30:
 		armr_pad = 0
 		handr_pad = 0
 		shotr = false
+		animr = false
 
 class hands_c:
 	var left: String
@@ -59,19 +67,20 @@ var aim_time := 0.0
 var gunplayer_dir := -1
 
 var shotl = false
+var animl = false
 var shotr = false
+var animr = false
 
 func left_fire(weapon:Weapon)->void:
 	if not weapon:
 		return
-	shotl = weapon.debounce<=0 || shotl
-	weapon.fire()
+	shotl = (weapon.debounce<=0 || shotl )&& weapon.fire()
+
 
 func right_fire(weapon:Weapon)->void:
 	if not weapon:
 		return
-	shotr = weapon.debounce<=0 || shotr
-	weapon.fire()
+	shotr = (weapon.debounce<=0 || shotr) && weapon.fire()
 
 func _process(delta: float) -> void:
 	execution(delta)
@@ -108,12 +117,15 @@ func sync_inventory() -> void:
 
 
 func throw(weapon:String):
-		var floaty = preload("res://scenes/weapons/floaties/floating_weapon.tscn")
-		var floaty_inst:Floaties = floaty.instantiate()
-		get_tree().root.add_child(floaty_inst)
-		floaty_inst.weapon_name = weapon
-		floaty_inst.global_position = player.global_position+Vector2(rootsprite.scale.x*67,-35)
-		floaty_inst.apply_central_impulse(Vector2(rootsprite.scale.x*200+player.velocity.x,-300))
+	if weapon == "gun":
+		weapon = ""
+
+	var floaty = load("res://scenes/weapons/floaties/floating_weapon_"+weapon+".tscn")
+	var floaty_inst:Floaties = floaty.instantiate()
+	get_tree().root.add_child(floaty_inst)
+	floaty_inst.weapon_name = weapon
+	floaty_inst.global_position = player.global_position+Vector2(rootsprite.scale.x*67,-35)
+	floaty_inst.apply_central_impulse(Vector2(rootsprite.scale.x*200+player.velocity.x,-300))
 
 func throw_handler() -> void:
 	if Input.is_action_just_pressed("throw left") && hands.left != "":
@@ -126,19 +138,25 @@ func throw_handler() -> void:
 		sync_inventory()
 
 
+func reload_padding(weapon:Weapon)-> float:
+	if weapon.theclass == "projectile":
+		return weapon.rot_padding
+	else:
+		return 0
+
 func aim_handler(left, right) -> void:
 	if left:
-		left.global_rotation = player.skeleton_2d.find_child("armlbone").global_rotation - deg_to_rad(90)
+		left.global_rotation = player.skeleton_2d.find_child("armlbone").global_rotation - deg_to_rad(90) + deg_to_rad(reload_padding(left))
 		left.scale.y = -1
 	if right:
-		right.global_rotation = player.skeleton_2d.find_child("armrbone").global_rotation - deg_to_rad(90)
+		right.global_rotation = player.skeleton_2d.find_child("armrbone").global_rotation - deg_to_rad(90) + deg_to_rad(reload_padding(right))
 		right.scale.y = -1
 		right.scale.x = -player.get_node("rootsprite").scale.x
 
 
 func execution(delta: float) -> void:
-	var left = null
-	var right = null
+	var left:Weapon = null
+	var right:Weapon = null
 	if has_node(hands.left+"_left"):
 		left = get_node(hands.left+"_left")
 	if has_node(hands.right+"_right"):
@@ -160,6 +178,8 @@ func execution(delta: float) -> void:
 			aim_time = aim_dur
 			player.state.is_aiming = true
 			left_fire(left)
+		if Input.is_action_just_pressed("reload") && left.theclass == "projectile":
+			left.reload()
 
 	if right:
 		right.global_position = handler.global_position
@@ -168,6 +188,8 @@ func execution(delta: float) -> void:
 			aim_time = aim_dur
 			player.state.is_aiming = true
 			right_fire(right)
+		if Input.is_action_just_pressed("reload") && right.theclass == "projectile":
+			right.reload()
 
 	if aim_time > 0:
 		aim_time -= delta
@@ -177,9 +199,10 @@ func execution(delta: float) -> void:
 		if right:
 			right.scale.x = player.get_node("rootsprite").scale.x
 			right.scale.y = 1
-			right.rotation_degrees = 25*-right.scale.x
+			right.rotation_degrees = 25*-right.scale.x - reload_padding(right)
+
 		if left:
-			left.rotation_degrees = 25*-left.scale.x
+			left.rotation_degrees = 25*-left.scale.x - reload_padding(left)
 			left.scale.y = 1
 			
 	if not state_condition:
